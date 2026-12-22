@@ -3,6 +3,7 @@
 #include <fstream>
 #include <ostream>
 #include <string>
+#include <algorithm>
 
 FileReplacer::FileReplacer(const std::filesystem::path& filepath) : m_file(filepath), m_crep("") {}
 FileReplacer::FileReplacer() : m_file(""), m_crep("") {}
@@ -96,8 +97,85 @@ void FileReplacer::replace_from_crep(const std::string& crep_filepath){
         return;
     }
 
-    m_lines_to_replace = m_crep.get_lines_to_replace();
+    auto [lines, indexes] = m_crep.get_lines_to_replace();
+    m_lines_to_replace = lines;
+    m_change_indexes = indexes;
 }
 
 bool FileReplacer::change_crep(){
+    std::ifstream file_read;
+    std::ofstream file_write;
+
+    std::vector<std::string> lines;
+    std::string line;
+
+    if(m_change_indexes.size() == 0)
+        return false;
+
+    while(!m_change_indexes.empty()){
+        int begin_index = m_change_indexes.front();
+        m_change_indexes.pop_front();
+
+        int last_index;
+        if(m_change_indexes.empty()){
+            last_index = m_lines_to_replace.size();
+        }
+        else{
+            last_index = m_change_indexes.front();
+        }   
+
+        // std::cout << "Begin: " << begin_index << " End: " << last_index << std::endl;
+        // std::cout << "SIZE LINES: " << m_lines_to_replace.size() << " SIZE INDEX: " << m_change_indexes.size() << std::endl; 
+
+        file_read.open(m_lines_to_replace[begin_index].file_to_modify_path);
+        if(!file_read.is_open()){
+            std::cerr << "Couldn't open file " << m_lines_to_replace[begin_index].file_to_modify_path << std::endl;
+            return false;
+        }
+        while(std::getline(file_read, line)){
+            for(int i = begin_index; i < last_index; i++){
+                LinesToReplace line_to_replace = m_lines_to_replace[i];
+                if(line_to_replace.type == LineToReplaceType::Line && line == line_to_replace.to_find){
+                    line = line_to_replace.to_replace;
+                    line_to_replace.found = true;
+                }
+                if(line_to_replace.type == LineToReplaceType::Chunk && line.find(line_to_replace.to_find) != std::string::npos){
+                    line = line_to_replace.to_replace;
+                    line_to_replace.found = true;
+                }
+            }   
+            lines.push_back(line);
+        }
+
+        file_read.close();
+
+        file_write.open(m_lines_to_replace[begin_index].file_to_modify_path);
+        if(!file_write.is_open()){
+            std::cerr << "Couldn't open file: " << m_lines_to_replace[begin_index].file_to_modify_path << std::endl;
+            return false;
+        }
+
+        std::cout << "Changing: " << m_lines_to_replace[begin_index].file_to_modify_path << std::endl;
+
+        for(int i = begin_index; i < last_index; i++){
+            LinesToReplace &line_to_replace = m_lines_to_replace[i];
+            if(line_to_replace.found){
+                std::cout << "Found: " << line_to_replace.to_find << " | Replacing with: " << line_to_replace.to_replace << std::endl;
+            }
+            else{
+                std::cerr << "Couldn't find: " << line_to_replace.to_find << std::endl;
+                std::cerr << "File is not vaild. Try again after ensuring eez studio files are correct" << std::endl;
+            }
+        }
+
+        for(const auto& l : lines){
+            file_write << l << '\n';
+        }
+
+        file_write.close();
+        lines.clear();
+
+    }
+
+    return true;
 }

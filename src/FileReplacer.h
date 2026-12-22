@@ -1,5 +1,6 @@
 #pragma once
 
+#include <deque>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -34,6 +35,7 @@ class FileReplacer{
         std::filesystem::path m_file;
 
         std::vector<LinesToReplace> m_lines_to_replace;
+        std::deque<int> m_change_indexes;
 
         CRep m_crep;
 

@@ -1,11 +1,11 @@
-FILE ${eez_studio_dir}/screens.h
+FILE /home/frykol/.eez2cpdev-vm/internal/screens.h
 LINE void create_screen_main();$SEP$void create_screen_main(lv_obj_t *context);
 LINE void create_screens();$SEP$void create_screens(lv_obj_t *context);
 LINE #include <lvgl/lvgl.h>$SEP$#include "lvgl.h"
-LINE as$SEP$asd
-LINE aa$SEP$aa
 #END
 
-FILE ${eez_studio_dir}/screens.c
+FILE /home/frykol/.eez2cpdev-vm/internal/screens.c
 CHUNK lv_disp_t$SEP$//Removed by Automation Program
+CHUNK lv_theme_t *theme$SEP$//Removed by Automation Program
+CHUNK lv_disp_set_theme$SEP$//Removed by Automation Program
 #END

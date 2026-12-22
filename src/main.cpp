@@ -88,7 +88,7 @@ int main(int argc, char** argv){
 
     FileReplacer file_replacer;
     file_replacer.replace_from_crep("lines_to_change.crep");
-    file_replacer.change();
+    file_replacer.change_crep();
 
     return 0;
 }

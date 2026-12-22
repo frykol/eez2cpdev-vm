@@ -4,6 +4,7 @@
 #include <ostream>
 #include <sstream>
 #include <string>
+#include <tuple>
 #include <vector>
 #include "FileReplacer.h"
 
@@ -47,6 +48,7 @@ bool CRep::read(){
     bool found_separator = false;
 
     int line_couter = 1;
+    int change_index = 0;
 
     const char* types[2] = {"LINE", "CHUNK"};
 
@@ -78,6 +80,8 @@ bool CRep::read(){
 
         if(tokens[0] == "FILE" && file_to_modify.empty() && tokens.size() == 2){
             file_to_modify = tokens[1];
+            m_change_indexes.push_back(change_index);
+
             line_couter++;
             continue;
         }
@@ -162,11 +166,15 @@ bool CRep::read(){
 
         line_to_replace.file_to_modify_path = file_to_modify;
 
+        m_lines_to_replace.push_back(line_to_replace);
+
         to_find = "";
         to_replace = "";
         modification_part = &to_find;
         crep_type = "";
         found_separator = false;
+
+        change_index++;
 
         line_couter++;
     }
@@ -176,11 +184,16 @@ bool CRep::read(){
         return false;
     }   
 
+    // for(const int& index : m_change_indexes){
+    //     std::cout << index << std::endl;
+    // }
+
     return true;
 }
 
-std::vector<LinesToReplace> CRep::get_lines_to_replace() const{
-    return m_lines_to_replace;
+std::tuple<std::vector<LinesToReplace>, std::deque<int>> CRep::get_lines_to_replace() const{
+
+    return std::make_tuple(m_lines_to_replace, m_change_indexes);
 }
 
 void CRep::change_crep_path(const std::filesystem::path& crep_filepath){
