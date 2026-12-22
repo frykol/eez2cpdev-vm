@@ -8,4 +8,33 @@ FILE /home/frykol/.eez2cpdev-vm/internal/screens.c
 CHUNK lv_disp_t$SEP$//Removed by Automation Program
 CHUNK lv_theme_t *theme$SEP$//Removed by Automation Program
 CHUNK lv_disp_set_theme$SEP$//Removed by Automation Program
+CHUNK void create_screens() {$SEP$void create_screens(lv_obj_t *context) {
+CHUNK create_screen_main();$SEP$create_screen_main(context);
+CHUNK void create_screen_main() {$SEP$void create_screen_main(lv_obj_t *context) {
+CHUNK lv_obj_t *obj = lv_obj_create(0);$SEP$lv_obj_t *obj = lv_obj_create(context);
+
+#END
+
+FILE /home/frykol/.eez2cpdev-vm/internal/images.h
+LINE #include <lvgl/lvgl.h>$SEP$#include "lvgl.h"
+#END
+
+FILE /home/frykol/.eez2cpdev-vm/internal/styles.h
+LINE #include <lvgl/lvgl.h>$SEP$#include "lvgl.h"
+#END
+
+FILE /home/frykol/.eez2cpdev-vm/internal/ui.h
+LINE #include <lvgl/lvgl.h>$SEP$#include "lvgl.h"
+#END
+
+FILE /home/frykol/.eez2cpdev-vm/internal/ui.c
+CHUNK create_screens();$SEP$create_screens(NULL);
+#END
+
+FILE /home/frykol/.eez2cpdev-vm/internal/fonts.h
+LINE #include <lvgl/lvgl.h>$SEP$#include "lvgl.h"
+#END
+
+FILE /home/frykol/.eez2cpdev-vm/internal/actions.h
+LINE #include <lvgl/lvgl.h>$SEP$#include "lvgl.h"
 #END
