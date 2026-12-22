@@ -6,11 +6,8 @@
 #include <string>
 #include <vector>
 
-struct lines_to_find{
-    std::string to_find;
-    std::string to_replace;
-    bool        found;
-};
+#include "FileReplacer.h"
+#include "CRep.h"
 
 enum class Program_mode{
     None, Prepare, Deploy
@@ -80,66 +77,18 @@ int main(int argc, char** argv){
         return 1;
     }
 
-    std::ifstream screen_h(internal / "screens.h", std::ios::in);
-    if(!screen_h.is_open()){
-        std::cerr << "Couldn't open file: " << internal / "screens.h" << std::endl;
-    }
+    // FileReplacer file_replacer(internal / "screens.h");
+    // file_replacer.add_line_to_change("void create_screen_main();", "void create_screen_main(lv_obj_t *context);");
+    // file_replacer.add_line_to_change("void create_screens();", "void create_screens(lv_obj_t *context);");
+    // file_replacer.add_line_to_change("#include <lvgl/lvgl.h>", "#include \"lvgl.h\"");
+    // file_replacer.change();
+    // file_replacer.change_source_file(internal / "screens.c");
+    // file_replacer.add_chunk_to_change("lv_disp_t", "//Removed by Automation Program");
+    // file_replacer.change();
 
-    lines_to_find lines_find[3] = {};
-    lines_find[0].to_find = "void create_screen_main();";
-    lines_find[0].to_replace = "void create_screen_main(lv_obj_t *context);";
-
-    lines_find[1].to_find = "void create_screens();";
-    lines_find[1].to_replace = "void create_screens(lv_obj_t *context);";
-
-    lines_find[2].to_find = "#include <lvgl/lvgl.h>";
-    lines_find[2].to_replace = "#include \"lvgl.h\"";
-
-    std::vector<std::string> lines;
-    std::string line;
-
-    while(std::getline(screen_h, line)){
-        for(int i = 0; i < sizeof(lines_find) / sizeof(lines_to_find); i++){
-            if(line.find(lines_find[i].to_find) != std::string::npos){
-                line = lines_find[i].to_replace;
-                lines_find[i].found = true;
-            }
-        }
-        lines.push_back(line);
-    }
-    screen_h.close();
-
-    std::ofstream screen_h_in(internal / "screens.h");
-    if(!screen_h_in.is_open()){
-        std::cerr << "Couldn't open: " << internal / "screens.h" << " for write" << std::endl;
-        return 1;
-    }
-
-    std::cout << "Changing: " << internal / "screens.h" << std::endl;
-
-    for(int i = 0; i < sizeof(lines_find) / sizeof(lines_to_find); i++){
-        if(lines_find[i].found){
-            std::cout << "Found: " << lines_find[i].to_find << " | Replacing with: " << lines_find[i].to_replace << std::endl;
-        }
-        else{
-            std::cerr << "Couldn't find: " << lines_find[i].to_find << std::endl;
-            std::cerr << "File is not vaild. Try again after ensuring eez studio files are correct" << std::endl;
-        }
-    }
-
-    for(const auto& l : lines){
-        screen_h_in << l << '\n';
-    }
-
-    screen_h_in.close();
-
-    // for(const auto& entry : std::filesystem::directory_iterator(internal)){
-    //     if(entry.is_directory()){
-    //         std::cout << "[DIR] " << entry.path().filename().string() << std::endl;
-    //     } else{
-    //         std::cout << "[FILE] " << entry.path().filename().string() << std::endl;
-    //     }
-    // }
+    FileReplacer file_replacer;
+    file_replacer.replace_from_crep("lines_to_change.crep");
+    file_replacer.change();
 
     return 0;
 }
